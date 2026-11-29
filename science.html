@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOINC Science Monitor — Mac mini</title>
+  <link rel="stylesheet" href="/science.css?v=2.5" />
+  <link rel="stylesheet" href="/collapsible.css?v=2.5" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Auth overlay (shown only if not yet logged in to J.A.R.V.I.S.) -->
+  <section id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="eyebrow">ACCESSO PROTETTO • J.A.R.V.I.S. TUNNEL</div>
+      <h1>BOINC Science Monitor</h1>
+      <p class="muted">Inserisci le stesse credenziali di J.A.R.V.I.S. per monitorare in tempo reale il Mac mini.</p>
+      <form id="login-form" class="login-form">
+        <label>
+          <span>Email</span>
+          <input id="login-email" type="email" autocomplete="username" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </label>
+        <button id="login-submit" type="submit" class="btn btn-primary">Accedi al Monitor</button>
+        <div id="login-error" class="form-error hidden"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main dashboard -->
+  <main id="dashboard" class="container hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">MAC MINI LATE 2009 • CALCOLO SCIENTIFICO DISTRIBUITO</div>
+        <div class="title-row">
+          <h1>BOINC Science Monitor</h1>
+          <span id="status-pill" class="pill pill-idle">Caricamento...</span>
+        </div>
+        <div class="subline">
+          <span id="host-meta">Connessione al Mac mini...</span>
+          <span class="dot">•</span>
+          <span>Ultimo aggiornamento: <strong id="last-updated">—</strong></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-refresh" class="btn btn-ghost" type="button">Aggiorna</button>
+        <button id="btn-toggle-run" class="btn btn-accent" type="button">Metti in Pausa</button>
+        <button id="btn-sync" class="btn btn-ghost" type="button">Sincronizza</button>
+        <span data-collapse-controls></span>
+        <a href="/study" class="btn btn-outline">Diario Studio</a>
+        <a href="/" class="btn btn-outline">J.A.R.V.I.S.</a>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Instant Power Mode Bar -->
+    <section class="card power-bar" data-collapsible-id="science:power" data-collapsible-header=".power-info">
+      <div class="power-info">
+        <div>
+          <div class="power-title">Potenza di calcolo Mac mini</div>
+          <div class="muted">Cambio immediato a caldo (zero riavvii) • Alle <strong>00:00</strong> (Turbo) e alle <strong>07:00</strong> (Metà) rispetta comunque gli orari automatici</div>
+        </div>
+      </div>
+      <div class="power-switch" role="group" aria-label="Potenza Mac mini">
+        <button id="btn-power-half" class="power-btn" type="button">Metà Potenza (1 core @ 50%)</button>
+        <button id="btn-power-full" class="power-btn power-btn-turbo" type="button">Tutta la Potenza (2 core @ 100%)</button>
+      </div>
+    </section>
+
+    <!-- KPI Grid -->
+    <div class="j-collapse-wrap" data-collapsible-id="science:kpi" data-collapsible-title="Riepilogo KPI BOINC">
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <div class="kpi-label">Avanzamento Task Attivo</div>
+          <div class="kpi-value" id="kpi-progress">0%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="kpi-progress-bar"></div>
+          </div>
+          <div class="kpi-foot" id="kpi-progress-foot">Nessun pacchetto attivo</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Lavoro &amp; Crediti Mac mini</div>
+          <div class="kpi-value" id="kpi-cpu-worked">0m 00s</div>
+          <div class="kpi-foot" id="kpi-work-foot">Completati: 0 • In coda: 0 • Crediti: 0</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Dati Scaricati / Inviati</div>
+          <div class="kpi-value" id="kpi-downloaded">0 MB</div>
+          <div class="kpi-foot" id="kpi-xfer-foot">Inviati: 0 MB • Oggi: 0 MB</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-label">Risorse Mac mini &amp; Sicurezza</div>
+          <div class="kpi-value" id="kpi-cpu-ram">0% CPU</div>
+          <div class="kpi-foot" id="kpi-sys-foot">RAM: 0 MB • Limite: 1 core @ 50% • J.A.R.V.I.S. OK</div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Active & Queued Tasks -->
+    <section class="card panel" data-collapsible-id="science:tasks" data-collapsible-header=".panel-head">
+      <div class="panel-head">
+        <div>
+          <h2>Pacchetti Scientifici in Lavorazione e in Coda</h2>
+          <p class="muted" id="tasks-subtitle">Clicca su "Dettagli studio" su qualsiasi lavoro per leggere di cosa si occupa e chi sta aiutando • Auto-refresh ogni 8s</p>
+        </div>
+        <span class="badge" id="tasks-count-badge">0 task</span>
+      </div>
+      <div id="tasks-list" class="tasks-list">
+        <div class="empty-state">Caricamento pacchetti in corso...</div>
+      </div>
+    </section>
+
+    <!-- Credits FAQ expandable box -->
+    <details class="card panel credits-info" data-collapsible-details="science:credits-faq">
+      <summary class="credits-summary">
+        <span>Cosa sono i Crediti BOINC? Guadagno soldi o punteggi?</span>
+        <span class="credits-hint">Espandi spiegazione ▾</span>
+      </summary>
+      <div class="credits-body">
+        <p><strong>I crediti BOINC (chiamati "Cobblestones") sono un punteggio scientifico di riconoscimento, non denaro né criptovalute.</strong> Misurano quanta potenza di calcolo reale il tuo Mac mini ha donato alla ricerca.</p>
+        <ul>
+          <li><strong>Perché all'inizio vedi 0 crediti?</strong> I crediti vengono accreditati solo quando un pacchetto arriva al <strong>100%</strong>, viene inviato al server e <strong>validato</strong> confrontandolo con un secondo computer volontario (da pochi minuti a qualche ora dopo il completamento).</li>
+          <li><strong>Cosa ottieni sui tuoi profili:</strong> badge ufficiali (bronzo, argento, oro, rubino...) su <em>World Community Grid</em>, <em>Einstein@Home</em> e <em>PrimeGrid</em>, statistiche storiche e — nel caso rarissimo in cui il tuo Mac mini scopra una nuova pulsar o un numero primo record — l'accredito ufficiale con il tuo nome nella scoperta scientifica.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- Two-column lower section: Projects + Power/Limits -->
+    <section class="two-col">
+      <article class="card panel" data-collapsible-id="science:projects" data-collapsible-header=".panel-head">
+        <div class="panel-head">
+          <div>
+            <h2>Progetti Scientifici Collegati</h2>
+            <p class="muted" id="acct-mgr-label">Gestore account: —</p>
+          </div>
+        </div>
+        <div id="projects-list" class="projects-list">
+          <div class="empty-state">Nessun progetto caricato.</div>
+        </div>
+      </article>
+
+      <article class="card panel" data-collapsible-id="science:specs" data-collapsible-header=".panel-head">
+        <div class="panel-head">
+          <div>
+            <h2>Protezioni, Riposo Notturno &amp; Sistema</h2>
+            <p class="muted">Configurazione sicura per preservare Mac mini e J.A.R.V.I.S.</p>
+          </div>
+        </div>
+        <dl class="spec-list" id="specs-list">
+          <div><dt>Limiti CPU</dt><dd id="spec-cpu">—</dd></div>
+          <div><dt>Limiti RAM / Disco</dt><dd id="spec-ram-disk">—</dd></div>
+          <div><dt>Checkpoint automatico</dt><dd id="spec-checkpoint">—</dd></div>
+          <div><dt>Ciclo accensione/spegnimento</dt><dd id="spec-power">—</dd></div>
+          <div><dt>Processi worker attivi</dt><dd id="spec-workers">—</dd></div>
+          <div><dt>Carico sistema (load avg)</dt><dd id="spec-load">—</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <!-- Live Logs -->
+    <section class="card panel" data-collapsible-id="science:logs" data-collapsible-header=".panel-head">
+      <div class="panel-head">
+        <div>
+          <h2>Log in Tempo Reale (BOINC)</h2>
+          <p class="muted">Ultime 40 righe dal Mac mini (download, checkpoint, invii ai server scientifici)</p>
+        </div>
+      </div>
+      <pre id="logs-box" class="logs-box">In attesa dei log...</pre>
+    </section>
+  </main>
+
+  <script src="/collapsible.js?v=2.5"></script>
+  <script src="/science.js?v=2.5"></script>
+</body>
+</html>

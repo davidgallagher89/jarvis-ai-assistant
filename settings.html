@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Pannello di Controllo &amp; Cassaforte PDF - J.A.R.V.I.S.</title>
+    <link rel="stylesheet" href="settings.css?v=2.5">
+    <link rel="stylesheet" href="/collapsible.css?v=2.5">
+    <script defer src="/collapsible.js?v=2.5"></script>
+    <script type="module" src="settings.js?v=2.5"></script>
+</head>
+<body>
+    <header class="page-header">
+        <a href="/" class="back-link">← Torna a J.A.R.V.I.S.</a>
+        <h1>Pannello di Controllo</h1>
+        <span data-collapse-controls></span>
+        <span id="profileBadge" class="profile-badge">Profilo: David</span>
+    </header>
+
+    <main>
+        <p class="privacy-note">
+            🔒 <strong>Archivio 100% Locale sul Mac mini:</strong> I documenti PDF, i ricordi e il dizionario vocale sono salvati in modo permanente e protetto (permessi <code>0600</code>) sul disco del tuo Mac mini. J.A.R.V.I.S. può consultarli in qualsiasi momento.
+        </p>
+        <p id="statusBanner" role="status" aria-live="polite">Sincronizzazione con il Mac mini…</p>
+
+        <div class="settings-grid">
+            <!-- 1. CASSAFORTE DOCUMENTI PDF -->
+            <section class="card card-wide" aria-labelledby="pdfHeading" data-collapsible-id="settings:pdf" data-collapsible-header=".card-header-row">
+                <div class="card-header-row">
+                    <h2 id="pdfHeading">📄 Cassaforte Documenti PDF</h2>
+                    <label for="pdfUploadInput" class="btn btn-primary">+ Carica PDF</label>
+                    <input id="pdfUploadInput" type="file" accept="application/pdf,.pdf" hidden>
+                </div>
+                <p class="muted">
+                    Carica manuali tecnici (es. Maestro Lab / CNC), schede, compiti o appunti. J.A.R.V.I.S. ne estrae e conserva il contenuto sul Mac mini per rispondere alle tue domande anche a distanza di tempo.
+                </p>
+                <div id="pdfUploadStatus" class="upload-status" hidden></div>
+                <div id="pdfList" class="pdf-list"></div>
+            </section>
+
+            <!-- 2. PERSONALITÀ -->
+            <section class="card" aria-labelledby="persHeading" data-collapsible-id="settings:personality">
+                <h2 id="persHeading">🎛️ Personalità J.A.R.V.I.S.</h2>
+                <div class="slider-group">
+                    <label for="sarcSlider">Sarcasmo: <strong id="sarcVal">50</strong>%</label>
+                    <input type="range" id="sarcSlider" min="0" max="100" value="50">
+
+                    <label for="verbSlider">Loquacità: <strong id="verbVal">50</strong>%</label>
+                    <input type="range" id="verbSlider" min="0" max="100" value="50">
+
+                    <label for="formSlider">Formalità: <strong id="formVal">50</strong>%</label>
+                    <input type="range" id="formSlider" min="0" max="100" value="50">
+
+                    <label for="optSlider">Ottimismo: <strong id="optVal">50</strong>%</label>
+                    <input type="range" id="optSlider" min="0" max="100" value="50">
+                </div>
+                <p id="persSavedStatus" class="muted small-note"></p>
+            </section>
+
+            <!-- 3. DIZIONARIO VOCALE -->
+            <section class="card" aria-labelledby="dictHeading" data-collapsible-id="settings:voice-dict">
+                <h2 id="dictHeading">🗣️ Dizionario Vocale</h2>
+                <p class="muted">Insegna a J.A.R.V.I.S. come correggere nomi propri o parole capite male dal microfono.</p>
+                <form id="voiceDictForm" class="inline-form">
+                    <input id="voiceDictWrongInput" type="text" maxlength="80" placeholder="Parola errata (es. traggiaia)" required autocomplete="off">
+                    <input id="voiceDictRightInput" type="text" maxlength="80" placeholder="Corretta (es. Treggiaia)" required autocomplete="off">
+                    <button class="btn" type="submit">Aggiungi</button>
+                </form>
+                <ul id="voiceDictList" class="item-list"></ul>
+            </section>
+
+            <!-- 4. CASSETTO MEMORIA -->
+            <section class="card card-wide" aria-labelledby="memHeading" data-collapsible-id="settings:memory">
+                <h2 id="memHeading">🧠 Cassetto Memoria (Ricordi Permanenti)</h2>
+                <form id="memoryForm" class="inline-form">
+                    <input id="newMemoryInput" type="text" maxlength="500" placeholder="Aggiungi un ricordo permanente per J.A.R.V.I.S.…" required autocomplete="off">
+                    <button class="btn" type="submit">Salva ricordo</button>
+                </form>
+                <ul id="memoryList" class="item-list"></ul>
+            </section>
+
+            <!-- 5. CONTESTO RECENTE IN RAM -->
+            <section class="card card-wide" aria-labelledby="ramHeading" data-collapsible-id="settings:ram">
+                <h2 id="ramHeading">⚡ Ultimi Scambi in Memoria Breve</h2>
+                <ul id="shortMemoryList" class="item-list"></ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

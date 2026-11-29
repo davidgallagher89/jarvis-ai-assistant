@@ -1,0 +1,277 @@
+/* Universal collapsible sections ("tendine") across all J.A.R.V.I.S. pages */
+
+.j-collapse-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.j-collapse-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(72, 213, 255, 0.34);
+  background: rgba(72, 213, 255, 0.09);
+  color: #cfeeff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.j-collapse-all-btn:hover {
+  background: rgba(72, 213, 255, 0.2);
+  border-color: rgba(72, 213, 255, 0.72);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Clickable header bar inside any collapsible panel */
+.j-collapse-bar {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.j-collapse-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.j-collapse-heading > h2,
+.j-collapse-heading > h3 {
+  margin: 0 !important;
+}
+
+.j-collapse-slim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(12, 22, 36, 0.78);
+  border: 1px solid rgba(88, 196, 255, 0.2);
+  margin-bottom: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.j-collapse-slim:hover {
+  border-color: rgba(88, 196, 255, 0.45);
+  background: rgba(16, 30, 48, 0.9);
+}
+
+.j-collapse-slim-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: #cde8ff;
+}
+
+.j-collapse-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(72, 213, 255, 0.34);
+  background: rgba(72, 213, 255, 0.1);
+  color: #7ee3ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.j-collapse-btn:hover {
+  background: rgba(72, 213, 255, 0.24);
+  border-color: #48d5ff;
+  color: #ffffff;
+}
+
+.j-collapse-btn .j-chevron {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.j-collapse-btn .j-collapse-label {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* Rotate chevron when collapsed */
+[data-collapsible-id].j-collapsed > .j-collapse-bar .j-chevron,
+[data-collapsible-id].j-collapsed .j-collapse-bar > .j-collapse-btn .j-chevron {
+  transform: rotate(-90deg);
+}
+
+/* Hide all body children except the header bar when collapsed */
+[data-collapsible-id].j-collapsed > :not(.j-collapse-bar) {
+  display: none !important;
+}
+
+/* Compact header look when collapsed */
+[data-collapsible-id].j-collapsed {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  border-color: rgba(88, 196, 255, 0.16);
+}
+
+[data-collapsible-id].j-collapsed > .j-collapse-bar {
+  margin-bottom: 0 !important;
+}
+
+/* Hide secondary descriptions/search inputs inside header when panel is collapsed */
+[data-collapsible-id].j-collapsed > .j-collapse-bar p.muted,
+[data-collapsible-id].j-collapsed > .j-collapse-bar .muted,
+[data-collapsible-id].j-collapsed > .j-collapse-bar .search-bar {
+  display: none !important;
+}
+
+/* Wrapper sections without outer card background (e.g. KPI strips) */
+.j-collapse-wrap {
+  width: 100%;
+}
+
+.j-collapse-wrap.j-collapsed {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.j-collapse-wrap.j-collapsed > .j-collapse-slim {
+  margin-bottom: 0 !important;
+}
+
+/* Subsection drawer (e.g. "Altri modelli" inside live quota panel) */
+.other-models-wrap[data-collapsible-id] > .j-collapse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(72, 213, 255, 0.05);
+  border: 1px solid rgba(72, 213, 255, 0.14);
+  margin-bottom: 10px;
+}
+
+.other-models-wrap[data-collapsible-id].j-collapsed {
+  padding-top: 8px !important;
+  padding-bottom: 0 !important;
+}
+
+/* Power bar on /science */
+.power-bar[data-collapsible-id].j-collapsed {
+  display: block;
+}
+
+.power-bar[data-collapsible-id] > .power-info.j-collapse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 1 280px;
+}
+
+/* Keep panel-head button neatly aligned on far right without splitting badges */
+.panel-head.j-collapse-bar {
+  align-items: center;
+}
+
+.panel-head.j-collapse-bar > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.card-header-row.j-collapse-bar > :first-child {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+/* Ensure two-column and settings grids shrink collapsed cards cleanly */
+.two-col,
+.settings-grid {
+  align-items: start;
+}
+
+/* Main Jarvis home page chat wrapper */
+.chat-panel-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 850px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.chat-panel-wrap > .j-collapse-slim {
+  padding: 5px 12px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+}
+
+.chat-panel-wrap > .j-collapse-slim .j-collapse-slim-title {
+  font-size: 0.74rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #8ab4f8;
+}
+
+.chat-panel-wrap > .j-collapse-slim .j-collapse-btn {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.chat-panel-wrap.j-collapsed {
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+}
+
+body.zen-mode .chat-panel-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+body:not(.zen-mode) .chat-panel-wrap {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+/* Database page sections */
+.db-section[data-collapsible-id] {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid #16343b;
+  border-radius: 8px;
+  background: rgba(8, 17, 22, 0.72);
+}
+
+.db-section[data-collapsible-id] > .j-collapse-heading h2 {
+  margin: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .j-collapse-btn .j-collapse-label {
+    display: none;
+  }
+}

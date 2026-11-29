@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. 2.0 - Holographic Assistant</title>
+    <link rel="stylesheet" href="styles.css?v=2.5">
+    <link rel="stylesheet" href="/collapsible.css?v=2.5">
+</head>
+<body>
+
+    <main id="authGate" class="auth-gate" aria-labelledby="authTitle">
+        <section class="auth-card">
+            <h1 id="authTitle">J.A.R.V.I.S.</h1>
+            <p id="authStatus" role="status" aria-live="polite">Accesso protetto: inizializzazione...</p>
+            <form id="signInForm" hidden>
+                <label for="emailInput">Email</label>
+                <input id="emailInput" type="email" autocomplete="username" required maxlength="254">
+                <label for="passwordInput">Password</label>
+                <input id="passwordInput" type="password" autocomplete="current-password" required minlength="14" maxlength="128">
+                <button id="signInButton" class="btn" type="submit">Accedi</button>
+            </form>
+            <form id="setupForm" hidden>
+                <label for="setupEmail">Email dell’amministratore locale</label>
+                <input id="setupEmail" type="email" autocomplete="username" required maxlength="254">
+                <label for="setupProfile">Nome profilo</label>
+                <input id="setupProfile" type="text" value="David" autocomplete="off" required maxlength="40" pattern="[A-Za-z][A-Za-z0-9]*">
+                <label for="setupPassword">Password locale (almeno 14 caratteri)</label>
+                <input id="setupPassword" type="password" autocomplete="new-password" required minlength="14" maxlength="128">
+                <label for="setupPasswordConfirm">Ripeti la password</label>
+                <input id="setupPasswordConfirm" type="password" autocomplete="new-password" required minlength="14" maxlength="128">
+                <button id="setupButton" class="btn" type="submit">Crea amministratore locale</button>
+            </form>
+            <p class="privacy-notice">Il database è conservato su questo computer. Le richieste inviate a Gemini vengono elaborate da Google. Il riconoscimento vocale del browser può inviare l’audio al proprio fornitore.</p>
+        </section>
+    </main>
+
+    <div id="appRoot" hidden>
+    <header class="top-controls" aria-label="Controlli interfaccia">
+        <span id="tokenCounter" class="user-indicator" style="margin-right: 15px; color: #8ab4f8; font-weight: 500;" aria-live="polite" title="Consumo Token (Richiesta / Totale)">Tokens: 0 / 0</span>
+        <span id="currentUserLabel" class="user-indicator" aria-live="polite">Utente: David</span>
+        <button id="mfaBtn" class="icon-btn" type="button" title="Autenticazione a due fattori non configurata in modalità locale" aria-label="Autenticazione a due fattori non disponibile" hidden>🛡️</button>
+        <button id="signOutBtn" class="icon-btn" type="button" title="Esci dall’account" aria-label="Esci dall’account">⏻</button>
+        <button id="wakeLockBtn" class="icon-btn" type="button" title="Schermo sempre attivo (Wake Lock)" aria-label="Attiva o disattiva schermo sempre attivo">📱</button>
+        <button id="muteBtn" class="icon-btn" type="button" title="Modalità Ufficio (Silenzioso)" aria-label="Attiva o disattiva la modalità ufficio">🔊</button>
+        <button id="zenBtn" class="icon-btn" type="button" title="Zen Mode" aria-label="Attiva o disattiva la modalità zen">🌌</button>
+        <a class="icon-btn database-link" href="/database.html" title="Struttura e contenuto del database locale">DB</a>
+        <a id="panelBtn" class="icon-btn database-link" href="/settings.html" title="Pannello di Controllo, Memorie e Cassaforte PDF" aria-label="Apri il pannello di controllo">⚙️</a>
+    </header>
+
+    <aside id="sidePanel" class="side-panel" aria-label="Pannello di controllo" aria-hidden="true" hidden style="display: none !important;">
+        <div class="panel-header">
+            <h2>GIARVIS OS</h2>
+            <button id="closePanelBtn" type="button" aria-label="Chiudi il pannello di controllo">X</button>
+        </div>
+        
+        <section class="panel-section" data-collapsible-id="side:personality">
+            <h3>Personalità</h3>
+            <label for="sarcSlider">Sarcasmo: <span id="sarcVal">50</span>%</label>
+            <input type="range" id="sarcSlider" min="0" max="100" value="50">
+            
+            <label for="verbSlider">Loquacità: <span id="verbVal">50</span>%</label>
+            <input type="range" id="verbSlider" min="0" max="100" value="50">
+            
+            <label for="formSlider">Formalità: <span id="formVal">50</span>%</label>
+            <input type="range" id="formSlider" min="0" max="100" value="50">
+            
+            <label for="optSlider">Ottimismo: <span id="optVal">50</span>%</label>
+            <input type="range" id="optSlider" min="0" max="100" value="50">
+        </section>
+
+        <section class="panel-section" data-collapsible-id="side:ram">
+            <h3>Contesto in RAM (Breve T.)</h3>
+            <ul id="shortMemoryList"></ul>
+        </section>
+
+        <section class="panel-section" data-collapsible-id="side:memory">
+            <h3>Cassetto Memoria</h3>
+            <div class="memory-add-row">
+                <input id="newMemoryInput" type="text" maxlength="500" placeholder="Aggiungi un ricordo..." aria-label="Nuovo ricordo personale" autocomplete="off">
+                <button id="addMemoryBtn" class="btn memory-add-btn" type="button" title="Salva ricordo" aria-label="Salva ricordo">+</button>
+            </div>
+            <ul id="memoryList"></ul>
+        </section>
+
+        <section class="panel-section" data-collapsible-id="side:voice-dict">
+            <h3>Dizionario Vocale</h3>
+            <div class="voice-dict-add-row">
+                <input id="voiceDictWrongInput" type="text" maxlength="120" placeholder="Errata (es. traggiaia)" aria-label="Parola trascritta male" autocomplete="off">
+                <input id="voiceDictRightInput" type="text" maxlength="120" placeholder="Corretta (es. Treggiaia)" aria-label="Parola corretta" autocomplete="off">
+                <button id="addVoiceDictBtn" class="btn memory-add-btn" type="button" title="Salva correzione vocale" aria-label="Salva correzione vocale">+</button>
+            </div>
+            <ul id="voiceDictList"></ul>
+        </section>
+
+        <section id="adminMemorySection" hidden style="display: none !important;" class="panel-section" hidden>
+            <h3>Memoria profilo (Admin)</h3>
+            <label for="memoryTargetProfile">Profilo destinatario</label>
+            <input id="memoryTargetProfile" type="text" maxlength="40" autocomplete="off">
+            <label for="adminMemoryText">Ricordo da inserire</label>
+            <textarea id="adminMemoryText" maxlength="2000" rows="3"></textarea>
+            <button id="adminMemorySubmit" class="btn" type="button">Inserisci ricordo</button>
+        </section>
+    </aside>
+
+    <main class="app-main">
+        <h1>J.A.R.V.I.S. 2.0</h1>
+    
+        <div class="jarvis-core" id="visualizer" aria-label="Visualizzatore J.A.R.V.I.S.">
+            <canvas id="coreCanvas" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="cpu-container" id="cpuContainer" role="status" aria-live="polite">
+            <div class="cpu-bar" id="cpuBar"></div>
+            <div class="cpu-label" id="cpuLabel">READY</div>
+        </div>
+
+        <div class="chat-panel-wrap" data-collapsible-id="home:chat" data-collapsible-title="Conversazione">
+            <section id="chat" aria-label="Conversazione" aria-live="polite"></section>
+        </div>
+
+        <div id="activePdfBanner" class="active-pdf-banner" hidden></div>
+
+        <div class="text-input-container">
+            <input type="text" id="textInput" maxlength="4000" placeholder="Scrivi a J.A.R.V.I.S. e premi Invio..." aria-label="Scrivi un messaggio a J.A.R.V.I.S." autocomplete="off">
+            <button id="pdfChatBtn" class="icon-btn pdf-chat-btn" type="button" title="Carica un PDF nella cassaforte locale" aria-label="Carica un file PDF">📄 PDF</button>
+            <input id="pdfChatInput" type="file" accept="application/pdf,.pdf" hidden>
+        </div>
+
+        <footer class="controls">
+            <button id="micBtn" class="btn" type="button">Modalità J.A.R.V.I.S.</button>
+            <button id="chatBtn" class="btn" type="button">Conversazione Libera</button>
+        </footer>
+    </main>
+    </div>
+
+    <script src="three.min.js"></script>
+    <script src="/collapsible.js?v=2.5"></script>
+    <script type="module" src="bootstrap.js?v=2.5"></script>
+</body>
+</html>

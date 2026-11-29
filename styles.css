@@ -1,0 +1,522 @@
+body {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: #030303;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    perspective: 1200px;
+}
+
+[hidden] { display: none !important; }
+
+#appRoot {
+    height: 100%;
+    min-height: 0;
+}
+
+.database-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 24px;
+    background: #030303;
+}
+
+.auth-card {
+    width: min(100%, 420px);
+    padding: 28px;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 12px;
+    background: rgba(8, 14, 18, 0.96);
+    box-shadow: 0 0 32px rgba(0, 229, 255, 0.12);
+}
+
+.auth-card h1 { margin: 0 0 24px; text-align: center; color: #00e5ff; }
+.auth-card label { display: block; margin: 14px 0 6px; color: #ccc; }
+.auth-card input, .auth-card textarea,
+.panel-section input[type="text"], .panel-section textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    background: #080808;
+    color: #fff;
+    font: inherit;
+}
+.auth-card button { width: 100%; margin-top: 8px; }
+.auth-card p { line-height: 1.5; }
+.auth-card .privacy-notice { color: #aaa; font-size: 0.78rem; }
+.panel-section textarea { resize: vertical; }
+.panel-section .btn { width: 100%; margin-bottom: 12px; }
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    gap: 10px;
+    padding: 70px 20px 30px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.app-main > h1 {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0;
+    color: #eafaff;
+    font-size: clamp(1.15rem, 3vw, 1.65rem);
+    font-weight: 200;
+    letter-spacing: clamp(0.28rem, 1.1vw, 0.65rem);
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.65), 0 0 34px rgba(0, 120, 255, 0.35);
+    z-index: 10;
+    animation: titleIgnition 1.4s ease-out both;
+}
+
+.app-main > h1::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    width: 42%;
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #00e5ff, #ff9b45, transparent);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+}
+
+@keyframes titleIgnition {
+    from { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+    to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+        /* ----------------------------------
+           IL NUCLEO 3D (JARVIS HOLOGRAPH) 
+           ---------------------------------- */
+        .jarvis-core {
+            position: relative;
+            flex: 0 0 auto;
+            width: clamp(300px, 48vh, 560px);
+            height: clamp(300px, 48vh, 560px);
+            transform-style: preserve-3d;
+            transition: filter 0.8s ease, transform 0.35s ease, width 0.35s ease, height 0.35s ease;
+            filter: hue-rotate(0deg);
+            margin: -6px 0;
+            isolation: isolate;
+        }
+
+        .jarvis-core::before {
+            content: "";
+            position: absolute;
+            inset: -18%;
+            z-index: -1;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 139, 22, 0.24), rgba(174, 54, 0, 0.12) 38%, transparent 70%);
+            animation: hologramAura 3.6s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        #coreCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.72));
+            transition: filter 0.6s ease;
+        }
+
+        @keyframes hologramAura {
+            0% { transform: scale(0.92); opacity: 0.42; }
+            50% { transform: scale(1.05); opacity: 0.88; }
+            100% { transform: scale(0.95); opacity: 0.52; }
+        }
+        
+        .jarvis-core.speaking { cursor: pointer; }
+        .jarvis-core.speaking #coreCanvas { filter: drop-shadow(0 0 32px rgba(255, 145, 25, 0.95)); }
+
+        .jarvis-core.pulse-active { transform: scale(1.15) !important; filter: brightness(1.3) !important; }
+        @media (prefers-reduced-motion: reduce) {
+            .app-main > h1, .jarvis-core::before { animation: none; }
+        }
+
+        /* ----------------------------------
+           CHAT E BOTTONE
+           ---------------------------------- */
+        #chat { 
+            flex: 1 1 0;
+            min-height: 100px;
+            width: 100%;
+            max-width: 850px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            margin: 0 auto;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 300; font-size: 1.05rem;
+            display: flex; flex-direction: column;
+            z-index: 10;
+        }
+        #chat::-webkit-scrollbar { width: 6px; }
+        #chat::-webkit-scrollbar-track { background: transparent; }
+        #chat::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        #chat::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+
+        .message { 
+            flex: 0 0 auto; 
+            overflow-wrap: anywhere; 
+            margin-bottom: 12px; 
+            opacity: 0.85; 
+            transition: opacity 0.3s;
+            border-radius: 8px;
+            padding: 8px 12px;
+            line-height: 1.5;
+        }
+        .message:first-child { margin-top: auto; }
+        .message:last-child { opacity: 1; font-size: 1.15rem; font-weight: 400; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        .user { color: #8ab4f8; background: rgba(138, 180, 248, 0.08); border-left: 3px solid #8ab4f8; }
+        .jarvis { color: #eafaff; background: rgba(0, 229, 255, 0.05); border-left: 3px solid #00e5ff; }
+        .system { color: #f44336; font-size: 0.9rem; margin-top: 10px; background: rgba(244, 67, 54, 0.08); border-left: 3px solid #f44336; }
+
+        .controls { 
+            position: static;
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            z-index: 10;
+        }
+        .btn {
+            background: transparent; border: 1px solid #333; color: #666; 
+            padding: 12px 25px; font-size: 12px; border-radius: 50px; 
+            cursor: pointer; transition: all 0.3s; letter-spacing: 2px; text-transform: uppercase;
+            backdrop-filter: blur(5px);
+        }
+        .btn:hover { border-color: #00e5ff; color: #00e5ff; box-shadow: 0 0 15px rgba(0, 229, 255, 0.2); }
+        .btn.recording { border-color: #4CAF50; color: #4CAF50; box-shadow: 0 0 15px rgba(76, 175, 80, 0.2); }
+
+        .text-input-container {
+            position: static;
+            flex: 0 0 auto;
+            width: min(100%, 650px);
+            max-width: 650px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            z-index: 10;
+        }
+        #textInput {
+            box-sizing: border-box;
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%; padding: 12px 20px; border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid #333;
+            color: #fff; font-size: 14px; backdrop-filter: blur(5px);
+            outline: none; transition: all 0.3s; text-align: left;
+        }
+        #textInput:focus { border-color: #00e5ff; box-shadow: 0 0 15px rgba(0, 229, 255, 0.2); }
+
+        .pdf-chat-btn {
+            flex: 0 0 auto;
+            width: auto !important;
+            height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #00e5ff;
+            border-color: rgba(0, 229, 255, 0.35);
+            background: rgba(0, 229, 255, 0.09);
+            white-space: nowrap;
+        }
+        .pdf-chat-btn:hover {
+            background: rgba(0, 229, 255, 0.22);
+            border-color: #00e5ff;
+        }
+
+        .active-pdf-banner {
+            flex: 0 0 auto;
+            width: min(100%, 650px);
+            max-width: 650px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: #c8f6ff;
+            font-size: 0.78rem;
+            z-index: 10;
+        }
+        .active-pdf-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .active-pdf-link {
+            flex: 0 0 auto;
+            color: #00e5ff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(0, 229, 255, 0.14);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+        }
+        .active-pdf-link:hover {
+            background: rgba(0, 229, 255, 0.26);
+        }
+        
+        /* Pannello e Zen Mode */
+        .top-controls { position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 15px; z-index: 40; }
+        .user-indicator { color: #aaa; font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; }
+        .icon-btn { background: rgba(255,255,255,0.1); border: 1px solid #333; color: #fff; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; transition: 0.3s; font-size: 16px; backdrop-filter: blur(5px); }
+        .icon-btn:hover { border-color: #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.3); }
+        .icon-btn.wake-active { border-color: #00e5ff; background: rgba(0, 229, 255, 0.22); color: #00e5ff; box-shadow: 0 0 12px rgba(0, 229, 255, 0.5); }
+        
+        .side-panel { 
+            position: fixed; top: 0; right: -100%; width: min(340px, 85vw); height: 100%; height: 100dvh;
+            background: rgba(8, 12, 16, 0.96); border-left: 1px solid rgba(0, 229, 255, 0.25);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            transition: right 0.35s ease, visibility 0.35s ease;
+            z-index: 100; padding: 20px; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 20px; overflow-y: auto;
+            visibility: hidden; pointer-events: none;
+        }
+        .side-panel.open {
+            right: 0;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .panel-header h2 { margin: 0; font-size: 1.1rem; letter-spacing: 2px; font-weight: 300; }
+        #closePanelBtn { background: none; border: none; color: #fff; cursor: pointer; font-size: 1.2rem; }
+        .panel-section h3 { font-size: 0.9rem; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .panel-section label { display: block; font-size: 0.85rem; color: #ccc; margin-bottom: 5px; }
+        .panel-section input[type="range"] { width: 100%; margin-bottom: 15px; accent-color: #00e5ff; }
+        
+        .memory-add-row { display: flex; gap: 6px; margin-bottom: 10px; }
+        .memory-add-row input { flex: 1; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid #333; color: #fff; font-size: 0.82rem; outline: none; margin-bottom: 0; }
+        .memory-add-row input:focus { border-color: #00e5ff; }
+        .memory-add-btn { width: auto !important; margin-bottom: 0 !important; padding: 6px 12px; border-radius: 6px; font-size: 0.95rem; letter-spacing: 0; color: #00e5ff; border-color: rgba(0, 229, 255, 0.4); }
+        #memoryList, #voiceDictList { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #ccc; max-height: 220px; overflow-y: auto; }
+        #memoryList li, #voiceDictList li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 10px; margin-bottom: 5px; border-radius: 4px; line-height: 1.3; }
+        .voice-dict-add-row { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+        .voice-dict-add-row input[type="text"] { flex: 1; min-width: 0; padding: 8px 8px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid #333; color: #fff; font-size: 0.78rem; outline: none; margin-bottom: 0; }
+        .voice-dict-add-row input[type="text"]:focus { border-color: #00e5ff; }
+        .del-mem-btn, .del-dict-btn { background: none; border: none; color: #f44336; cursor: pointer; font-weight: bold; margin-left: 10px; padding: 5px; }
+        .del-mem-btn:hover, .del-dict-btn:hover { color: #ff7961; }
+
+        /* Blocchi di Codice & Bottone Copia */
+        .code-block-container {
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #090d13;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            overflow: hidden;
+            text-align: left;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+        }
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .code-lang-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #00e5ff;
+            letter-spacing: 1px;
+            font-family: monospace;
+        }
+        .copy-code-btn {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            color: #eafaff;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .copy-code-btn:hover {
+            background: rgba(0, 229, 255, 0.3);
+            border-color: #00e5ff;
+            color: #fff;
+        }
+        .code-block-container pre {
+            margin: 0;
+            padding: 12px;
+            overflow-x: auto;
+            background: transparent;
+        }
+        .code-block-container code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: #79c0ff;
+            white-space: pre;
+        }
+        .text-content {
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        /* Adattamento Responsive Mobile */
+        @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden;
+                width: 100%;
+            }
+            .app-main {
+                padding: 48px 10px 10px;
+                gap: 6px;
+                width: 100%;
+                max-width: 100vw;
+            }
+            .app-main > h1 {
+                font-size: 1.05rem;
+                letter-spacing: 0.2rem;
+            }
+            .jarvis-core {
+                width: min(92vw, 52vh) !important;
+                height: min(92vw, 52vh) !important;
+                margin: 0 auto;
+            }
+            .app-main:focus-within .jarvis-core {
+                width: clamp(110px, 20vh, 150px) !important;
+                height: clamp(110px, 20vh, 150px) !important;
+            }
+            #chat {
+                width: 100%;
+                max-width: 100%;
+                min-height: 80px;
+                padding: 6px;
+                font-size: 0.95rem;
+            }
+            .text-input-container {
+                width: 100%;
+                max-width: 100%;
+            }
+            #textInput {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+            .controls {
+                gap: 8px;
+                width: 100%;
+            }
+            .controls .btn {
+                flex: 1 1 130px;
+                padding: 10px 12px;
+                font-size: 11px;
+                letter-spacing: 1px;
+            }
+            .top-controls {
+                top: 10px;
+                right: 10px;
+                gap: 8px;
+            }
+            .user-indicator {
+                display: none;
+            }
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+            }
+        }
+        .del-mem-btn:hover { color: #ff7961; }
+
+        body.zen-mode #chat, body.zen-mode .controls, body.zen-mode .text-input-container, body.zen-mode .app-main > h1 { 
+            opacity: 0; pointer-events: none; transition: opacity 0.5s; 
+        }
+        body:not(.zen-mode) #chat, body:not(.zen-mode) .controls, body:not(.zen-mode) .text-input-container, body:not(.zen-mode) .app-main > h1 { 
+            opacity: 1; transition: opacity 0.5s; 
+        }
+        body.zen-mode .top-controls { opacity: 0.2; }
+        body.zen-mode .top-controls:hover { opacity: 1; }
+        body.zen-mode .jarvis-core {
+            width: min(85vw, 72vh);
+            height: min(85vw, 72vh);
+        }
+    
+        /* Modalità Testuale (Ufficio) */
+        body.text-mode #visualizer { display: none; }
+        body.text-mode .app-main > h1 { display: none; }
+        body.text-mode #chat {
+            flex: 1 1 0; height: auto; min-height: 64px; max-width: 800px; margin: 0;
+            mask-image: none; -webkit-mask-image: none;
+        }
+        body.text-mode .message {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 15px;
+            text-align: left; font-size: 1.1rem; opacity: 1; border: 1px solid #333; text-shadow: none; font-weight: normal;
+        }
+        body.text-mode .message.user { 
+            text-align: right; background: rgba(0, 229, 255, 0.1); border-color: #00e5ff33; color: #fff; margin-left: auto; width: fit-content; max-width: 80%;
+        }
+        body.text-mode .message.jarvis {
+             margin-right: auto; width: fit-content; max-width: 80%;
+        }
+
+        /* Barra CPU (Loader) */
+        .cpu-container {
+            flex: 0 0 auto;
+            width: 100%; max-width: 400px; height: 4px; background: rgba(255,255,255,0.1);
+            margin: 0 auto; border-radius: 2px; overflow: hidden; opacity: 0; transition: opacity 0.3s;
+        }
+        .cpu-container.active { opacity: 1; }
+        .cpu-bar {
+            height: 100%; width: 0%; background: #00e5ff;
+            box-shadow: 0 0 10px #00e5ff; transition: width 0.2s ease;
+        }
+        .cpu-label {
+            font-size: 0.65rem; color: #00e5ff; text-align: center; margin-top: 5px; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        @media (max-height: 760px) and (min-width: 769px) {
+            .app-main { gap: 6px; padding: 46px 18px 12px; }
+            .app-main > h1 { font-size: clamp(1rem, 2.6vh, 1.25rem); }
+            .jarvis-core { width: clamp(280px, 44vh, 420px); height: clamp(280px, 44vh, 420px); }
+            .controls { gap: 8px; margin-bottom: 10px; }
+            .controls .btn { padding: 9px 18px; font-size: 10px; }
+            #textInput { padding: 9px 16px; }
+        }
+
+        /* Stile per la RAM (Breve Termine) */
+        #shortMemoryList { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: #aaa; max-height: 250px; overflow-y: auto; }
+        #shortMemoryList li { background: rgba(0, 229, 255, 0.05); padding: 8px; margin-bottom: 5px; border-left: 2px solid #00e5ff; font-family: monospace; line-height: 1.2; }
+        .role-tag { font-weight: bold; color: #fff; font-size: 0.65rem; margin-right: 5px; }
+        .role-user { color: #aaa; }
+        .role-jarvis { color: #00e5ff; }

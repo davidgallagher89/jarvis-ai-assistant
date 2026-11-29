@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Database locale - J.A.R.V.I.S.</title>
+    <link rel="stylesheet" href="database.css?v=2.5">
+    <link rel="stylesheet" href="/collapsible.css?v=2.5">
+    <script defer src="/collapsible.js?v=2.5"></script>
+    <script type="module" src="database.js?v=2.5"></script>
+</head>
+<body>
+    <header class="page-header">
+        <a href="/" class="back-link">← Torna a J.A.R.V.I.S.</a>
+        <h1>Database locale</h1>
+        <span data-collapse-controls></span>
+        <button id="refreshButton" type="button">Aggiorna</button>
+    </header>
+    <main>
+        <p class="privacy-note">Questa pagina mostra dati privati di Jarvis, incluse memorie e conversazioni. È disponibile solo dopo il login locale. Hash password e token di accesso non vengono mostrati.</p>
+        <p id="status" role="status" aria-live="polite">Caricamento struttura database…</p>
+        <section class="db-section" data-collapsible-id="db:info" aria-label="Informazioni database">
+            <h2>Informazioni database</h2>
+            <div id="databaseInfo" class="info-grid"></div>
+        </section>
+        <section class="db-section" data-collapsible-id="db:tables">
+            <h2>Tabelle SQLite</h2>
+            <div id="tables" class="table-list"></div>
+        </section>
+        <section class="db-section" data-collapsible-id="db:profiles">
+            <h2>Profili</h2>
+            <ul id="profiles"></ul>
+        </section>
+        <section class="db-section" data-collapsible-id="db:appdata">
+            <h2>Dati dell’applicazione</h2>
+            <div id="applicationData" class="data-list"></div>
+        </section>
+    </main>
+</body>
+</html>

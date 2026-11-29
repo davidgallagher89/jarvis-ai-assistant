@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Diario di Studio Autonomo</title>
+  <link rel="stylesheet" href="/study.css?v=2.5" />
+  <link rel="stylesheet" href="/collapsible.css?v=2.5" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Auth overlay (same J.A.R.V.I.S. login) -->
+  <section id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="eyebrow">ACCESSO PROTETTO • J.A.R.V.I.S. BRAIN</div>
+      <h1>Diario di Studio Autonomo</h1>
+      <p class="muted">Inserisci le credenziali di J.A.R.V.I.S. per vedere cosa sta studiando da solo sul Mac mini.</p>
+      <form id="login-form" class="login-form">
+        <label>
+          <span>Email</span>
+          <input id="login-email" type="email" autocomplete="username" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </label>
+        <button id="login-submit" type="submit" class="btn btn-primary">Accedi al Diario</button>
+        <div id="login-error" class="form-error hidden"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main dashboard -->
+  <main id="dashboard" class="container hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">MAC MINI 24/7 • AUTO-APPRENDIMENTO NOTTURNO DI J.A.R.V.I.S.</div>
+        <div class="title-row">
+          <h1>Diario di Studio Autonomo</h1>
+          <span id="status-pill" class="pill pill-active">Caricamento...</span>
+        </div>
+        <div class="subline">
+          <span id="schedule-text">03:00 Studio + Sonno REM • 06:45 Briefing Mattutino</span>
+          <span class="dot">•</span>
+          <span>Aggiornato: <strong id="last-updated">—</strong></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-study-now" class="btn btn-primary" type="button">Studia ora (auto)</button>
+        <button id="btn-study-dev" class="btn btn-dev" type="button">Studia Dev ora</button>
+        <button id="btn-briefing-now" class="btn btn-ghost" type="button">Genera Briefing</button>
+        <button id="btn-toggle-enabled" class="btn btn-accent" type="button">Metti in Pausa</button>
+        <span data-collapse-controls></span>
+        <a href="/science" class="btn btn-outline">BOINC</a>
+        <a href="/" class="btn btn-outline">J.A.R.V.I.S.</a>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- KPI strip -->
+    <div class="j-collapse-wrap" data-collapsible-id="study:kpi" data-collapsible-title="Riepilogo Rapido (KPI)">
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <div class="kpi-label">Schede Studiate da Solo</div>
+          <div class="kpi-value" id="kpi-notes">0</div>
+          <div class="kpi-foot" id="kpi-last-status">Pronto per la prima sessione</div>
+        </article>
+        <article class="card kpi-card">
+          <div class="kpi-label">Chiamate Lite Rimaste Oggi</div>
+          <div class="kpi-value" id="kpi-budget">—</div>
+          <div class="kpi-foot" id="kpi-budget-foot">Caricamento contatore live (Chat/Voce + Studio)...</div>
+        </article>
+        <article class="card kpi-card">
+          <div class="kpi-label">Ultimo Studio / Ciclo</div>
+          <div class="kpi-value small" id="kpi-last-run">—</div>
+          <div class="kpi-foot" id="kpi-error-foot">Zero errori registrati</div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Live API Call Counter (Free + Other / Paid Models) -->
+    <section class="card panel live-quota-panel" id="live-quota-panel" data-collapsible-id="study:live-quota" data-collapsible-header=".panel-head">
+      <div class="panel-head wrap">
+        <div>
+          <div class="live-title-row">
+            <h2>Contatore Live Chiamate API (Gratuite &amp; Altri Modelli)</h2>
+            <span class="live-dot-badge" id="live-sync-badge">LIVE • ogni 4s</span>
+          </div>
+          <p class="muted" id="live-quota-subtitle">Si aggiorna in tempo reale anche mentre parli o chatti con J.A.R.V.I.S. (Chat, Voce, ATOM Echo, TTS, Codice e Studio Notturno).</p>
+        </div>
+        <div class="live-meta-right">
+          <span class="badge" id="quota-reset-badge">Reset Google 09:00</span>
+          <span class="badge badge-subtle" id="quota-last-call-badge">Ultima chiamata: —</span>
+          <button id="btn-refresh-quota" class="btn btn-mini" type="button">Aggiorna ora</button>
+        </div>
+      </div>
+
+      <div class="quota-summary-bar" id="quota-summary-bar">
+        <span>Totale oggi (tutti i modelli): <strong id="sum-total-calls">0</strong></span>
+        <span class="dot">•</span>
+        <span>Chat / Voce tua: <strong id="sum-chat-calls">0</strong></span>
+        <span class="dot">•</span>
+        <span>Studio Autonomo: <strong id="sum-study-calls">0</strong></span>
+        <span class="dot">•</span>
+        <span>Token registrati: <strong id="sum-total-tokens">0</strong></span>
+      </div>
+
+      <div class="model-quota-grid" id="primary-quota-grid"></div>
+
+      <div class="other-models-wrap" data-collapsible-id="study:other-models" data-collapsible-header=".drawer-label">
+        <div class="drawer-label">Altri modelli (quote extra &amp; a pagamento / crediti)</div>
+        <div class="other-models-table-wrap">
+          <table class="other-models-table">
+            <thead>
+              <tr>
+                <th>Modello</th>
+                <th>Fascia</th>
+                <th>Usate</th>
+                <th>Rimaste</th>
+                <th>Token oggi</th>
+                <th>Stato</th>
+              </tr>
+            </thead>
+            <tbody id="other-models-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Quota & Topic Breadth Controller -->
+    <section class="card panel quota-panel" data-collapsible-id="study:night-quota" data-collapsible-header=".panel-head">
+      <div class="panel-head wrap">
+        <div>
+          <h2>Controllo Quota Notturna &amp; Ampiezza Argomenti (Solo Flash-Lite)</h2>
+          <p class="muted">Scegli quanta quota gratuita far usare a J.A.R.V.I.S. tra le 00:15 e le 06:15 (prima del reset Google delle 09:00). Più alzi la percentuale, più aree tematiche si sbloccano!</p>
+        </div>
+        <span class="badge" id="quota-active-badge">40% attivo</span>
+      </div>
+
+      <div class="quota-presets" id="quota-presets">
+        <button type="button" class="preset-btn" data-pct="10">10% Leggero</button>
+        <button type="button" class="preset-btn" data-pct="25">25% Moderato</button>
+        <button type="button" class="preset-btn" data-pct="40">40% Bilanciato</button>
+        <button type="button" class="preset-btn" data-pct="60">60% Intenso</button>
+        <button type="button" class="preset-btn" data-pct="80">80% Molto intenso</button>
+        <button type="button" class="preset-btn preset-max" data-pct="100">100% Usa tutto stanotte!</button>
+      </div>
+
+      <div class="quota-controls-row">
+        <div class="slider-wrap">
+          <input id="quota-slider" type="range" min="5" max="100" step="5" value="40" />
+          <div class="slider-meta">
+            <strong id="quota-slider-label">40%</strong>
+            <span id="quota-preview-text">~200 chiamate Lite • ~99 schede • 9 aree tematiche (25% Dev + 75% Varietà)</span>
+          </div>
+        </div>
+        <div class="quota-apply-box">
+          <label class="check-label">
+            <input id="quota-tonight-only" type="checkbox" />
+            <span>Solo per stanotte (alle 09:00 torna al default)</span>
+          </label>
+          <button id="btn-apply-quota" type="button" class="btn btn-primary">Applica Quota</button>
+        </div>
+      </div>
+
+      <div class="unlocked-areas-wrap">
+        <div class="drawer-label">Aree tematiche sbloccate con questa quota (<span id="unlocked-count">9</span>):</div>
+        <div id="unlocked-areas-list" class="unlocked-areas-list"></div>
+      </div>
+    </section>
+
+    <!-- Morning Briefing + REM Sleep -->
+    <section class="two-col">
+      <article class="card panel" data-collapsible-id="study:briefing" data-collapsible-header=".panel-head">
+        <div class="panel-head">
+          <div>
+            <h2>Briefing del Mattino</h2>
+            <p class="muted" id="briefing-meta">Preparato ogni giorno alle 06:45 (meteo, BOINC, notizie e studio notturno)</p>
+          </div>
+          <span class="badge" id="briefing-date-badge">—</span>
+        </div>
+        <div id="briefing-box" class="briefing-box">
+          <div class="empty-state">Nessun briefing generato ancora. Clicca "Genera Briefing" oppure attendi le 06:45!</div>
+        </div>
+      </article>
+
+      <article class="card panel" data-collapsible-id="study:rem" data-collapsible-header=".panel-head">
+        <div class="panel-head">
+          <div>
+            <h2>Sonno REM — Consolidamento &amp; Salute</h2>
+            <p class="muted" id="rem-meta">Rilettura notturna di conversazioni, memorie e log errori</p>
+          </div>
+          <button id="btn-rem-now" class="btn btn-mini" type="button">Esegui REM</button>
+        </div>
+        <div id="rem-box" class="rem-box">
+          <div class="empty-state">Il primo consolidamento REM partirà stanotte alle 03:00 (o cliccando "Esegui REM").</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Study Notes Library -->
+    <section class="card panel" data-collapsible-id="study:notes" data-collapsible-header=".panel-head">
+      <div class="panel-head wrap">
+        <div>
+          <h2>Biblioteca di Conoscenza Auto-Appresa</h2>
+          <p class="muted">J.A.R.V.I.S. sceglie da solo cosa approfondire dalle tue chat e dai progetti BOINC, cerca fonti reali sul web e conserva qui gli appunti.</p>
+        </div>
+        <div class="search-bar">
+          <input id="search-input" type="search" placeholder="Cerca negli appunti di J.A.R.V.I.S..." />
+          <input id="optional-topic" type="text" placeholder="Tema facoltativo (lascia vuoto = sceglie da solo)" />
+        </div>
+      </div>
+      <div id="category-chips" class="category-chips"></div>
+      <div id="notes-list" class="notes-list">
+        <div class="empty-state">Nessuna scheda studiata ancora.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/collapsible.js?v=2.5"></script>
+  <script src="/study.js?v=2.5"></script>
+</body>
+</html>
